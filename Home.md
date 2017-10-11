@@ -1,1 +1,1 @@
-Welcome to the level-e wiki!
+在啃代码的时候多多记录, 总有一天会理顺的!!!
