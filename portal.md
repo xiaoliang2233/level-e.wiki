@@ -80,6 +80,8 @@ constructor(
         viewContainer.remove(index);
       }
     }));
+
+    return viewRef;
   }
    // 原封不动的展示一下
    /** Gets the root HTMLElement for an instantiated component. */
