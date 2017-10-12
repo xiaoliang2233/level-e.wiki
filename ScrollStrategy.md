@@ -122,6 +122,5 @@ export class BlockScrollStrategy implements ScrollStrategy {
       this._scrollSubscription = this._scrollDispatcher.scrolled(throttle).subscribe(() => {
         this._overlayRef.updatePosition();
       });
-    }
   }
 ```
