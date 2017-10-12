@@ -109,3 +109,19 @@ export class BlockScrollStrategy implements ScrollStrategy {
     overflow-y: scroll;
   }
 ```
+
+### RepositionScrollStrategy
+
+每次滚动事件重新定位位置
+
+```typescript
+  // 简化
+  // 每次滚动事件出发之后, 对attach的overlayRef进updatePosition操作
+  enable() {
+      let throttle = this._config ? this._config.scrollThrottle : 0;
+      this._scrollSubscription = this._scrollDispatcher.scrolled(throttle).subscribe(() => {
+        this._overlayRef.updatePosition();
+      });
+    }
+  }
+```
