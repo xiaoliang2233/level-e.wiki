@@ -81,6 +81,8 @@ export class Overlay {
 
 ### overlayRef
 我很好奇, OverlayRef要继承PortalHost, 在构造函数里还要一个DomPortalHost, 搞什么事情!!!
+首先, OverlayRef既然要成为PortalHost肯定要继承PortalHost interface, 这样才有attach, dettach这些方法
+第二, 为何不直接用DomPortalHost来充当OverlayRef或者继承自DomPortalHost? 
 
 ```typescript
 export class OverlayRef implements PortalHost {
@@ -109,15 +111,11 @@ export class OverlayRef implements PortalHost {
   get overlayElement(): HTMLElement {
     return this._pane;
   }
-
-  /**
-   * Attaches the overlay to a portal instance and adds the backdrop.
-   * @param portal Portal instance to which to attach the overlay.
-   * @returns The portal attachment result.
-   */
+  // 把一个Portal放在overlay上
   attach(portal: Portal<any>): any {
+    // 这一句就已经把这个Portal创建好并放在了HostElement里面了
     let attachResult = this._portalHost.attach(portal);
-
+    // todo
     if (this._config.positionStrategy) {
       this._config.positionStrategy.attach(this);
     }
