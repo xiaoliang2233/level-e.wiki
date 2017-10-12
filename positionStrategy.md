@@ -1,10 +1,10 @@
 ## positionStrategy
 
-为一个overlay定位位置
+为一个overlay定位位置, 一个是绝对定位GlobalPositionStrategy, 一个是相对定位ConnectedPositionStrategy. 两个都继承了PositionStrategy接口
 
 ### positionStrategy interface
 
-/** 为一个overlay设置position. */
+```typescript
 export interface PositionStrategy {
   // 添加overlay
   attach(overlay: OverlayRef): void;
@@ -18,8 +18,12 @@ export interface PositionStrategy {
   /** 如果有必要的话, 清除position strategy 对DOM所做的所有修改 */
   dispose(): void;
 }
+```
+
 
 ### GlobalPositionStrategy
+
+GlobalPositionStrategy是赋予overlay一个绝对位置
 
 ```typescript
 export class GlobalPositionStrategy implements PositionStrategy {
@@ -160,4 +164,8 @@ cdk-global-overlay-wrapper类的CSS
     z-index: $cdk-z-index-overlay; // default 1000
   }
 ```
-### 
+### ConnectedPositionStrategy
+
+ConnectedPositionStrategy赋予overlay一个相对位置
+
+
