@@ -35,7 +35,8 @@ export class NoopScrollStrategy implements ScrollStrategy {
 
 ### BlockScrollStrategy
 
-BlockScrollStrategy, 当overlay激活的时候, 禁止滚动! (有点意思! 很有用!)
+BlockScrollStrategy, 当overlay激活的时候, 禁止滚动! (有点意思! 很有用!), 用到了[viewPortRuler](https://github.com/xiaoliang2233/level-e/wiki/ViewportRuler)
+
 ```typescript
 export class BlockScrollStrategy implements ScrollStrategy {
   private _previousHTMLStyles = { top: '', left: '' };
@@ -43,7 +44,7 @@ export class BlockScrollStrategy implements ScrollStrategy {
   private _isEnabled = false;
 
   constructor(private _viewportRuler: ViewportRuler) { }
-  // 不需要添加一个overlayRef
+  // 不需要添加一个overlayRef, 因为阻止滚动是阻止的视口, 是全局的, 不针对某一个overlayRef
   attach() { }
 
   enable() {
@@ -51,17 +52,17 @@ export class BlockScrollStrategy implements ScrollStrategy {
     if (this._canBeEnabled()) {
       // html标签
       const root = document.documentElement;
-
+      // 获取视口的左上角坐标(这个坐标啊, 是已documentElement的左上角为原点的, 而且是绝对值...)
       this._previousScrollPosition = this._viewportRuler.getViewportScrollPosition();
 
-      // Cache the previous inline styles in case the user had set them.
+      // 获取html标签上的内嵌样式的left和top的值, 保存起来
       this._previousHTMLStyles.left = root.style.left || '';
       this._previousHTMLStyles.top = root.style.top || '';
-
-      // Note: we're using the `html` node, instead of the `body`, because the `body` may
-      // have the user agent margin, whereas the `html` is guaranteed not to have one.
+      
+      // 这个是为html元素进行平移(反方向的哟, 因为fix定位之后, 我们的视口会变成原点, 反方向平移之后, 感觉我们的视口没有变化)
       root.style.left = `${-this._previousScrollPosition.left}px`;
       root.style.top = `${-this._previousScrollPosition.top}px`;
+      // 添加cdk-global-scrollblock类, 具体css在下面
       root.classList.add('cdk-global-scrollblock');
       this._isEnabled = true;
     }
@@ -70,9 +71,12 @@ export class BlockScrollStrategy implements ScrollStrategy {
   disable() {
     if (this._isEnabled) {
       this._isEnabled = false;
+      // 还原一下
       document.documentElement.style.left = this._previousHTMLStyles.left;
       document.documentElement.style.top = this._previousHTMLStyles.top;
+      // 移除一下css类
       document.documentElement.classList.remove('cdk-global-scrollblock');
+      // 滚动到原来的位置
       window.scroll(this._previousScrollPosition.left, this._previousScrollPosition.top);
     }
   }
@@ -90,5 +94,18 @@ export class BlockScrollStrategy implements ScrollStrategy {
   }
 }
 
+```
 
+看一下`cdk-global-scrollblock`类
+
+```scss
+
+  .cdk-global-scrollblock {
+    // fixed定位
+    position: fixed;
+    // 宽度设置成为百分百
+    width: 100%;
+    // 始终显示滚动条
+    overflow-y: scroll;
+  }
 ```
