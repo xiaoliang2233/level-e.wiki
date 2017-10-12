@@ -1,5 +1,7 @@
 ### ScrollStrategy
 
+overlayRef添加的滚动事件处理机制, 默认滚动的时候对overlayRef没有任何操作的(NoopScrollStrategy)
+
 ```typescript
 /**
  * 为每个单独的overlay定制一个strategy来控制滚动事件, 具体的strategy需要实现这个接口
