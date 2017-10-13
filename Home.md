@@ -1,4 +1,6 @@
-在啃代码的时候多多记录, 总有一天会理顺的!!!
+我正在努力研究angular/material2的源码...里面angular的写法值得学习, 也有很多的干货
+
+### angular/material2/cdk
 
 * overlay
   * [overlay](https://github.com/xiaoliang2233/level-e/wiki/overlay) 一个portalHost, 提供大量配置(最重要的两个是滚动和定位配置)
@@ -13,3 +15,5 @@
 * platform
   * [platform](https://github.com/xiaoliang2233/level-e/wiki/platform) 判断环境是不是浏览器, 是什么浏览器
   * [features](https://github.com/xiaoliang2233/level-e/wiki/features) 查询当前环境中input支持的类型`input[type]`
+
+### angular/material2/lib
