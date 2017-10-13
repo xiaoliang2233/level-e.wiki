@@ -4,11 +4,10 @@ scrolling定义了一般元素的滚动事件, 跟scroll strategy不同, 那个�
 
 第一个类`CdkScrollable`是一个指令, 里面有一个subject对象, OnInit时订阅指令的host元素的滚动事件, 通知subject. 但subject并不是像用户来订阅的. 因为不期望这么管理整个项目的滚动事件. CdkScrollable类有个注册函数和注销函数, 分别在OnInit和OnDestroy的时候调用. 把这个类本身交给我们要说的第二个类`ScrollDispatcher`来保存
 
-第二个类`ScrollDispatcher`是一个全局的服务, 会保存所有的CdkScrollable实例对象, 本身也会订阅window.document的滚动事件. 内部有一个`_scrolled`的subject, 每个CdkScrollable在ScrollDispatcher进行注册的时候, 都会订阅CdkScrollable的subject. 所以在整个浏览器页面的任意一个被CdkScrollable装饰元素 和 window.document 进行滚动的时候, 都会向`_scroll`发布事件. 所以这个服务叫做滚动时间调度器也名副其实啦, 用户只需注入这个服务, 就能获得滚动事件. 但是_scrolled被广播的时候是不会有参数的, 应该是不需要这个具体的event
+第二个类`ScrollDispatcher`是一个全局的服务, 会保存所有的CdkScrollable实例对象, 本身也会订阅window.document的滚动事件. 内部有一个`_scrolled`的subject, 每个CdkScrollable在ScrollDispatcher进行注册的时候, 都会订阅CdkScrollable的subject. 所以在整个浏览器页面的任意一个被CdkScrollable装饰元素 和 window.document 进行滚动的时候, 都会向`_scroll`发布事件. 用户只需注入这个服务, 使用scrolled方法就能获得滚动事件的Observable. 
 
-贴出源代码, 做一些注释
 
-###Scrollable
+### Scrollable
 
 ```typescript
 
