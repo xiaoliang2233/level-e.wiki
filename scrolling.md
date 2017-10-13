@@ -145,7 +145,7 @@ export class ScrollDispatcher {
     return scrollingContainers;
   }
 
-  // 针对单个Scrollable, 观察是否包含scrollable
+  // 针对单个Scrollable, 观察scrollable是否包含给定的元素
   scrollableContainsElement(scrollable: Scrollable, elementRef: ElementRef): boolean {
     let element = elementRef.nativeElement;
     let scrollableElement = scrollable.getElementRef().nativeElement;
