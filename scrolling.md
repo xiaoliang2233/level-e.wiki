@@ -15,7 +15,7 @@ scrolling定义了一般元素的滚动事件, 跟scroll strategy不同, 那个�
   selector: '[cdk-scrollable], [cdkScrollable]'
 })
 export class Scrollable implements OnInit, OnDestroy {
-  // 被 scrollDispatcher 订阅, 不会被一般
+  // 被 scrollDispatcher 订阅
   private _elementScrolled: Subject<Event> = new Subject();
   
   private _scrollListener: Function | null;
@@ -73,7 +73,7 @@ export class ScrollDispatcher {
   constructor(private _ngZone: NgZone, private _platform: Platform) { }
 
   // 任意一个Scrollable触发滚动事件时, 都会_scrolled.next();
-  private _scrolled: Subject<void> = new Subject<void>();
+  private _scrolled = new Subject<CdkScrollable|void>();
 
   // 注册的一个window.document的滚动事件, 如果当前_scrolledCount为0时, 会自动取消该事件
   _globalSubscription: Subscription | null = null;
@@ -81,12 +81,14 @@ export class ScrollDispatcher {
   // 用户定义事件的个数
   private _scrolledCount = 0;
 
-  // scroll event subscriptions.
-  scrollableReferences: Map<Scrollable, Subscription> = new Map();
-  
+  // scroll event subscriptions. 
+  // scrollableReferences的名字改成scrollContainers
+  scrollContainers: Map<Scrollable, Subscription> = new Map();
+
   // 保存一个scrollable(触发条件: Scrollable被创建后的OnInit操作), 并订阅该scrollable的滚动事件
+  // 原来这个next里没有scrollable这个参数, 现在加上了, 目前来看, 如果是window.document的世界, 广播的数据才是空的
   register(scrollable: Scrollable): void {
-    const scrollSubscription = scrollable.elementScrolled().subscribe(() => this._scrolled.next());
+    const scrollSubscription = scrollable.elementScrolled().subscribe(() => this._scrolled.next(scrollable));
     this.scrollableReferences.set(scrollable, scrollSubscription);
   }
   
@@ -133,10 +135,11 @@ export class ScrollDispatcher {
 
   // 给定一个元素, 返回所有包含此元素的scrollable
   // 具体的使用在UI组件里, 配合着scroll strategy [todo] 再详细的解释下使用
-  getScrollContainers(elementRef: ElementRef): Scrollable[] {
+  // 人家改了名字, 原来的名字是getScrollContainers
+  getAncestorScrollContainers(elementRef: ElementRef): Scrollable[] {
     const scrollingContainers: Scrollable[] = [];
 
-    this.scrollableReferences.forEach((_subscription: Subscription, scrollable: Scrollable) => {
+    this.scrollContainers.forEach((_subscription: Subscription, scrollable: Scrollable) => {
       if (this.scrollableContainsElement(scrollable, elementRef)) {
         scrollingContainers.push(scrollable);
       }
@@ -146,7 +149,8 @@ export class ScrollDispatcher {
   }
 
   // 针对单个Scrollable, 观察scrollable是否包含给定的元素
-  scrollableContainsElement(scrollable: Scrollable, elementRef: ElementRef): boolean {
+  // 这个方法应该是私有的, 人家也改了
+  private _scrollableContainsElement(scrollable: Scrollable, elementRef: ElementRef): boolean {
     let element = elementRef.nativeElement;
     let scrollableElement = scrollable.getElementRef().nativeElement;
     // 递归查找
